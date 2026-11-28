@@ -6,6 +6,7 @@ Single-file static portfolio at `index.html`. No build step, package manager, te
 
 - Styling uses Tailwind CSS **Play CDN** plus a small inline `<style>` block. There is no Tailwind config file; theme customizations live in the inline `tailwind.config` script.
 - Fonts load from Google Fonts (Inter). The page needs internet access for Tailwind and fonts.
+- Color palette is defined in the inline `tailwind.config`: `powder` (`#80BBD4`, primary), `deepteal` (`#185457`, dark surfaces/gradients), and `tiger` (`#FF6B1C`, accent). Keep new styling on these tokens instead of Tailwind's default cyan/blue.
 - Content is in Indonesian. Keep copy in Indonesian unless asked otherwise.
 - Sections are anchored by `#beranda`, `#tentang`, `#keahlian`, `#pengalaman`, `#proyek`, `#sertifikasi`, `#kontak`; keep these IDs when editing navigation.
 
