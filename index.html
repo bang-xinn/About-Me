@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,6 +20,9 @@
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lenis: smooth scroll -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.css" />
   <script>
     tailwind.config = {
       theme: {
@@ -45,6 +48,15 @@
   <style>
     html {
       scroll-padding-top: 6rem;
+    }
+
+    /* Lenis mengambil alih smooth scroll; native smooth jadi fallback */
+    html:not(.lenis) {
+      scroll-behavior: smooth;
+    }
+
+    html.lenis {
+      scroll-behavior: auto;
     }
 
     body {
@@ -1282,7 +1294,54 @@
     </style>
   </noscript>
 
+  <!-- Lenis: smooth scroll -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.min.js"></script>
   <script>
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Smooth scroll dengan Lenis (dinonaktifkan jika pengguna memilih reduced motion)
+    let lenis = null;
+
+    if (!reduceMotion && typeof window.Lenis === 'function') {
+      lenis = new window.Lenis({
+        duration: 1.15,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        wheelMultiplier: 1,
+      });
+
+      const raf = (time) => {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      };
+      requestAnimationFrame(raf);
+
+      // Navigasi anchor tetap memperhatikan tinggi header
+      document.querySelectorAll('a[href^="#"]').forEach((link) => {
+        link.addEventListener('click', (event) => {
+          const hash = link.getAttribute('href');
+          if (!hash || hash === '#') return;
+
+          const target = document.querySelector(hash);
+          if (!target) return;
+
+          event.preventDefault();
+          lenis.scrollTo(target, { offset: -96 });
+
+          try {
+            history.replaceState(null, '', hash);
+          } catch (error) {
+            // Abaikan jika update hash tidak diizinkan (mis. dibuka lewat file://)
+          }
+        });
+      });
+
+      if (window.location.hash) {
+        const target = document.querySelector(window.location.hash);
+        if (target) lenis.scrollTo(target, { offset: -96, immediate: true });
+      }
+    }
+
     // Menu mobile
     const menuBtn = document.getElementById('menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
@@ -1310,7 +1369,6 @@
 
     // Animasi reveal saat elemen masuk viewport
     const revealElements = document.querySelectorAll('.reveal');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (reduceMotion || !('IntersectionObserver' in window)) {
       revealElements.forEach((el) => el.classList.add('is-visible'));
